@@ -55,8 +55,15 @@ public class DefaultReplaySaver implements IReplaySaver {
             Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
         } catch (IOException e) {
-            temporary.delete();
             e.printStackTrace();
+        } finally {
+            // Runs for unchecked failures too, so a failed save never leaves a stale .tmp file behind.
+            // After a successful move the temporary file is already gone and this is a no-op.
+            try {
+                Files.deleteIfExists(temporary.toPath());
+            } catch (IOException e) {
+                temporary.deleteOnExit();
+            }
         }
 
 

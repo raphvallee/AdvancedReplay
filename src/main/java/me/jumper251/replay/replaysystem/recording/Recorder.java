@@ -145,10 +145,16 @@ public class Recorder {
     }
 
     public void stop(boolean save) {
+        // Once the flag is set under the lock, addData() ignores every later call, so the action map is
+        // frozen and can be serialized without holding the lock (holding it would block the server thread
+        // for the whole duration of the save).
         synchronized (dataLock) {
             if (this.stopped) return;
 
             this.stopped = true;
+        }
+
+        try {
             this.packetRecorder.unregister();
             this.run.cancel();
 
@@ -164,13 +170,10 @@ public class Recorder {
             } else {
                 this.data.getActions().clear();
             }
-
+        } finally {
             this.replay.setRecording(false);
 
-
-            if (ReplayManager.activeReplays.containsKey(this.replay.getId())) {
-                ReplayManager.activeReplays.remove(this.replay.getId());
-            }
+            ReplayManager.activeReplays.remove(this.replay.getId());
         }
     }
 
