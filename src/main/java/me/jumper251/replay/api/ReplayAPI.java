@@ -82,6 +82,8 @@ public class ReplayAPI {
 				
 				@Override
 				public void accept(Replay replay) {
+					if (replay == null) return;
+
 					replay.play(watcher);
 					
 				}

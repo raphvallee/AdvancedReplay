@@ -87,8 +87,13 @@ public class DefaultReplaySaver implements IReplaySaver {
 
                     return new Replay(replayName, data);
 
-                } catch (ClassNotFoundException | IOException e) {
-                    if (!reformatting) e.printStackTrace();
+                } catch (ClassNotFoundException | IOException | RuntimeException | LinkageError e) {
+                    // A file that cannot be read must always end in consumer.accept(null). Anything not caught
+                    // here escapes Acceptor.run and the consumer is never called, so the player gets no feedback.
+                    if (!reformatting) {
+                        LogUtils.log("Could not load replay " + replayName + " (" + file.length() + " bytes), the file is probably corrupted: " + e);
+                        e.printStackTrace();
+                    }
                 }
 
                 return null;

@@ -71,6 +71,11 @@ public class ReplayMigrateCommand extends SubCommand {
 			
 			@Override
 			public void accept(Replay replay) {
+				if (replay == null) {
+					LogUtils.log("Skipping " + replayName + ": the replay could not be loaded");
+					return;
+				}
+
 				try {
 					if (!saver.replayExists(replayName)) {
 						LogUtils.log("Migrating " + replayName + "...");
